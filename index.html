@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة الضريبة</title>
+<meta name="description" content="حاسبة ضريبة القيمة المضافة: احسب الضريبة على أي مبلغ شامل أو غير شامل، بنسب مصر والسعودية والإمارات أو نسبة مخصصة.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#12161c;--muted:#68707d;--line:#e4e7ec;--brand:#0f766e;--brand2:#0b5f59;--soft:#eef6f5}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,-apple-system,Arial,sans-serif;line-height:1.7;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+header{padding:22px 0 10px;text-align:center}
+h1{font-size:1.6rem;margin:0 0 6px}
+.sub{color:var(--muted);font-size:.95rem;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+label{display:block;font-size:.9rem;font-weight:600;margin:0 0 6px}
+input,select{width:100%;padding:13px 14px;font-size:1.05rem;font-family:inherit;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+.row{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+.modes{display:flex;gap:8px;background:var(--soft);padding:5px;border-radius:12px;margin:0 0 14px}
+.modes button{flex:1;border:0;background:transparent;padding:10px 6px;border-radius:9px;font-family:inherit;font-size:.95rem;font-weight:600;color:var(--muted);cursor:pointer}
+.modes button[aria-pressed="true"]{background:#fff;color:var(--brand2);box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.rates{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.rates button{border:1px solid var(--line);background:#fff;padding:8px 12px;border-radius:999px;font-family:inherit;font-size:.9rem;cursor:pointer;color:var(--ink)}
+.rates button[aria-pressed="true"]{border-color:var(--brand);background:var(--soft);color:var(--brand2);font-weight:700}
+.out{display:grid;gap:10px}
+.line{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px dashed var(--line)}
+.line:last-child{border-bottom:0}
+.line span{color:var(--muted);font-size:.95rem}
+.line b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.total b{font-size:1.55rem;color:var(--brand2)}
+.actions{display:flex;gap:10px;margin-top:12px}
+.btn{flex:1;padding:13px;border-radius:12px;border:1px solid var(--brand);background:var(--brand);color:#fff;font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--brand2)}
+.btn:active{transform:translateY(1px)}
+.hint{color:var(--muted);font-size:.85rem;margin:10px 0 0}
+.ad-slot{display:none;margin:14px 0}
+.ad-slot.on{display:block}
+footer{color:var(--muted);font-size:.85rem;text-align:center;padding:20px 0 34px}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--muted);font-size:.95rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1 data-cms="title">حاسبة الضريبة</h1>
+  <p class="sub" data-cms="subtitle">احسب ضريبة القيمة المضافة على أي مبلغ، شامل أو غير شامل</p>
+</header>
+
+<div class="ad-slot" data-slot="top"></div>
+
+<main class="card">
+  <div class="modes" role="group" aria-label="نوع المبلغ">
+    <button id="mExcl" aria-pressed="true" type="button">المبلغ غير شامل الضريبة</button>
+    <button id="mIncl" aria-pressed="false" type="button">المبلغ شامل الضريبة</button>
+  </div>
+
+  <div class="row">
+    <div>
+      <label for="amount">المبلغ</label>
+      <input id="amount" type="number" inputmode="decimal" min="0" step="0.01" value="1000" autocomplete="off">
+    </div>
+    <div>
+      <label for="currency">العملة</label>
+      <select id="currency">
+        <option value="ج.م">جنيه مصري (ج.م)</option>
+        <option value="ر.س">ريال سعودي (ر.س)</option>
+        <option value="د.إ">درهم إماراتي (د.إ)</option>
+        <option value="$">دولار ($)</option>
+        <option value="د.ك">دينار كويتي (د.ك)</option>
+      </select>
+    </div>
+  </div>
+
+  <div style="margin-top:12px">
+    <label for="rate">نسبة الضريبة %</label>
+    <input id="rate" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="14" autocomplete="off">
+    <div class="rates" id="rates">
+      <button type="button" data-r="14" aria-pressed="true">مصر 14%</button>
+      <button type="button" data-r="15" aria-pressed="false">السعودية 15%</button>
+      <button type="button" data-r="5" aria-pressed="false">الإمارات 5%</button>
+      <button type="button" data-r="0" aria-pressed="false">بدون ضريبة</button>
+    </div>
+  </div>
+</main>
+
+<div class="ad-slot" data-slot="mid"></div>
+
+<section class="card">
+  <div class="out">
+    <div class="line"><span>المبلغ قبل الضريبة</span><b id="oNet">—</b></div>
+    <div class="line"><span>قيمة الضريبة (<span id="oRate">14</span>%)</span><b id="oTax">—</b></div>
+    <div class="line total"><span>الإجمالي بعد الضريبة</span><b id="oGross">—</b></div>
+  </div>
+  <div class="actions">
+    <button class="btn" id="copy" type="button">انسخ النتيجة</button>
+    <button class="btn ghost" id="reset" type="button">إعادة ضبط</button>
+  </div>
+  <p class="hint">النتيجة بتقريب خانتين عشريتين، وبتراعي إن المبلغ شامل أو غير شامل.</p>
+</section>
+
+<section class="card">
+  <details open>
+    <summary>إزاي بتتحسب؟</summary>
+    <p>لو المبلغ غير شامل: الضريبة = المبلغ × النسبة ÷ 100، والإجمالي = المبلغ + الضريبة.</p>
+    <p>لو المبلغ شامل: الصافي = المبلغ ÷ (1 + النسبة ÷ 100)، والضريبة = المبلغ − الصافي.</p>
+    <p>النسب المختصرة فوق (14% و15% و5%) نسب شائعة في المنطقة؛ راجع النسبة الرسمية المطبقة على نشاطك قبل ما تستخدمها في فاتورة فعلية.</p>
+  </details>
+</section>
+
+<div class="ad-slot" data-slot="bottom"></div>
+
+<footer><span data-cms="note">الحساب بيتم في متصفحك بس.</span></footer>
+</div>
+
+<script src="ads.config.js"></script>
+<script src="ads.js"></script>
+<script src="cms.js"></script>
+<script>
+(function(){
+  var amount=document.getElementById('amount'),rate=document.getElementById('rate'),cur=document.getElementById('currency');
+  var mExcl=document.getElementById('mExcl'),mIncl=document.getElementById('mIncl');
+  var oNet=document.getElementById('oNet'),oTax=document.getElementById('oTax'),oGross=document.getElementById('oGross'),oRate=document.getElementById('oRate');
+  var mode='excl';
+  function fmt(n){return n.toLocaleString('ar-EG',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+cur.value}
+  function setMode(m){mode=m;mExcl.setAttribute('aria-pressed',m==='excl');mIncl.setAttribute('aria-pressed',m==='incl');calc()}
+  function calc(){
+    var a=parseFloat(amount.value)||0,r=parseFloat(rate.value);if(isNaN(r)||r<0)r=0;
+    oRate.textContent=r;
+    var net,tax,gross;
+    if(mode==='excl'){net=a;tax=a*r/100;gross=a+tax}
+    else{net=a/(1+r/100);tax=a-net;gross=a}
+    oNet.textContent=fmt(net);oTax.textContent=fmt(tax);oGross.textContent=fmt(gross);
+  }
+  function syncRates(){var r=parseFloat(rate.value);[].forEach.call(document.querySelectorAll('#rates button'),function(b){b.setAttribute('aria-pressed',parseFloat(b.getAttribute('data-r'))===r)})}
+  mExcl.addEventListener('click',function(){setMode('excl')});
+  mIncl.addEventListener('click',function(){setMode('incl')});
+  amount.addEventListener('input',calc);
+  rate.addEventListener('input',function(){syncRates();calc()});
+  cur.addEventListener('change',calc);
+  [].forEach.call(document.querySelectorAll('#rates button'),function(b){b.addEventListener('click',function(){rate.value=b.getAttribute('data-r');syncRates();calc()})});
+  document.getElementById('copy').addEventListener('click',function(){
+    var txt='المبلغ قبل الضريبة: '+oNet.textContent+'\nقيمة الضريبة ('+oRate.textContent+'%): '+oTax.textContent+'\nالإجمالي: '+oGross.textContent;
+    var b=this;
+    function done(){b.textContent='تم النسخ';setTimeout(function(){b.textContent='انسخ النتيجة'},1400)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){window.prompt('انسخ النتيجة:',txt)})}
+    else{window.prompt('انسخ النتيجة:',txt)}
+  });
+  document.getElementById('reset').addEventListener('click',function(){amount.value=1000;rate.value=14;cur.selectedIndex=0;setMode('excl');syncRates()});
+  calc();
+})();
+</script>
+</body>
+</html>
