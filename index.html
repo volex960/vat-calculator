@@ -127,7 +127,7 @@ details p{color:var(--muted);font-size:.95rem}
   var mExcl=document.getElementById('mExcl'),mIncl=document.getElementById('mIncl');
   var oNet=document.getElementById('oNet'),oTax=document.getElementById('oTax'),oGross=document.getElementById('oGross'),oRate=document.getElementById('oRate');
   var mode='excl';
-  function fmt(n){return n.toLocaleString('ar-EG',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+cur.value}
+  function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+cur.value}
   function setMode(m){mode=m;mExcl.setAttribute('aria-pressed',m==='excl');mIncl.setAttribute('aria-pressed',m==='incl');calc()}
   function calc(){
     var a=parseFloat(amount.value)||0,r=parseFloat(rate.value);if(isNaN(r)||r<0)r=0;
